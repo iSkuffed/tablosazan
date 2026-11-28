@@ -612,7 +612,7 @@ var PANEL = (function () {
   // layout: mm on the 560×360 mounting plate, origin top-left. door: mm on the 600×400 door.
   const devices = [
     { tag: '-Q1', productId: 'switch-3p-40', name: { fa: 'کلید اصلی', en: 'Main switch' },
-      terms: T(MAIN3, LOAD3), layout: { x: 50, y: 55, w: 54, h: 90 }, door: { x: 450, y: 200, r: 30 } },
+      terms: T(MAIN3, LOAD3), layout: { x: 50, y: 55, w: 54, h: 90 }, door: { x: 97, y: 120, r: 30 } },
     { tag: '-Q2', productId: 'mpcb-20-25', name: { fa: 'کلید حرارتی موتور', en: 'Motor protection breaker' },
       terms: T(MAIN3.concat('13', '97'), LOAD3.concat('14', '98')), layout: { x: 112, y: 55, w: 45, h: 90 } },
     { tag: '-F1', productId: 'mcb-1p-c6', name: { fa: 'فیوز مدار فرمان', en: 'Control circuit MCB' },
@@ -627,10 +627,10 @@ var PANEL = (function () {
       terms: T(['A1', '17'], ['A2', '18', '28']), layout: { x: 350, y: 55, w: 23, h: 90 } },
     { tag: '-X1', productId: 'terminal-4', name: { fa: 'ترمینال‌های ورودی و موتور', en: 'Supply and motor terminals' },
       terms: T(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'PE'], []), layout: { x: 50, y: 225, w: 85, h: 60 } },
-    { tag: '-S1', productId: 'pb-red', name: { fa: 'شستی توقف', en: 'Stop button' }, terms: T(['11'], ['12']), door: { x: 230, y: 230, r: 15 } },
-    { tag: '-S2', productId: 'pb-green', name: { fa: 'شستی استارت', en: 'Start button' }, terms: T(['13'], ['14']), door: { x: 150, y: 230, r: 15 } },
-    { tag: '-H1', productId: 'lamp-green', name: { fa: 'چراغ کار', en: 'Run lamp' }, terms: T(['X1'], ['X2']), door: { x: 150, y: 150, r: 15 } },
-    { tag: '-H2', productId: 'lamp-red', name: { fa: 'چراغ خطا', en: 'Fault lamp' }, terms: T(['X1'], ['X2']), door: { x: 230, y: 150, r: 15 } },
+    { tag: '-S1', productId: 'pb-red', name: { fa: 'شستی توقف', en: 'Stop button' }, terms: T(['11'], ['12']), door: { x: 330, y: 230, r: 15 } },
+    { tag: '-S2', productId: 'pb-green', name: { fa: 'شستی استارت', en: 'Start button' }, terms: T(['13'], ['14']), door: { x: 250, y: 230, r: 15 } },
+    { tag: '-H1', productId: 'lamp-green', name: { fa: 'چراغ کار', en: 'Run lamp' }, terms: T(['X1'], ['X2']), door: { x: 250, y: 150, r: 15 } },
+    { tag: '-H2', productId: 'lamp-red', name: { fa: 'چراغ خطا', en: 'Fault lamp' }, terms: T(['X1'], ['X2']), door: { x: 330, y: 150, r: 15 } },
     { tag: '-M1', name: { fa: 'موتور ۱۱ کیلووات', en: 'Motor 11 kW' }, terms: T(['U1', 'V1', 'W1', 'U2', 'V2', 'W2', 'PE'], []) },
   ];
 
@@ -1158,7 +1158,13 @@ var App = (function () {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage full or disabled: demo keeps working in memory */ }
   }
 
-  const App = { loadJSON, saveJSON, routes: {} };
+  // A stored list (orders, quotes); anything that isn't an array reads as empty.
+  function loadList(key) {
+    const v = loadJSON(key, []);
+    return Array.isArray(v) ? v : [];
+  }
+
+  const App = { loadJSON, saveJSON, loadList, routes: {} };
   App.lang = loadJSON('lang', 'fa') === 'en' ? 'en' : 'fa';
 
   App.t = function (key) {
@@ -1451,7 +1457,7 @@ if (typeof module === 'object') module.exports = { App };
       name: f.name.trim(), mobile: Lib.toEnDigits(f.mobile), city: f.city.trim(), address: f.address.trim(),
       lines: lines.map((l) => ({ id: l.product.id, qty: l.qty })), total: Lib.cartTotal(lines),
     };
-    App.saveJSON('orders', App.loadJSON('orders', []).concat(order));
+    App.saveJSON('orders', App.loadList('orders').concat(order));
     App.setCart({});
     document.getElementById('app').innerHTML = orderDone(order);
     window.scrollTo(0, 0);
@@ -1595,8 +1601,7 @@ if (typeof module === 'object') module.exports = { App };
       date: new Date().toISOString(), name: v('name'), mobile: Lib.toEnDigits(v('mobile')), company: v('company'),
       type: TYPES.includes(f.type) ? f.type : 'ptOther', kw: Lib.toEnDigits(v('kw')), notes: v('notes'),
     };
-    const prev = App.loadJSON('quotes', []);
-    App.saveJSON('quotes', (Array.isArray(prev) ? prev : []).concat(q));
+    App.saveJSON('quotes', App.loadList('quotes').concat(q));
     document.getElementById('app').innerHTML = `<div class="wrap narrow center"><div class="card">
       <h1>✓ ${esc(t('quoteDone'))}</h1>
       <p>${esc(t('thanks'))}, ${esc(q.name)}. ${esc(t('quoteDoneText'))}</p>
